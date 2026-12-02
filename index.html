@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rim Raqamlari Mashqi</title>
+    <style>
+        /* ========================================================
+           100% OFFLINE (INTERNETSIZ) TO'LIQ DIZAYN VA USLUBLAR
+           ======================================================== */
+        :root {
+            --parchment: #F8F3E6;
+            --marble: #EDE4D0;
+            --terracotta: #9E2A1C;
+            --terracotta-dark: #7A1E13;
+            --gold: #C69726;
+            --gold-light: #E6C365;
+            --gold-dark: #946E12;
+            --ink: #241D1A;
+            --emerald: #15803D;
+            --emerald-bg: #ECFDF5;
+            --emerald-border: #10B981;
+            --danger-bg: #FEF2F2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background-color: var(--parchment);
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(198, 151, 38, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 90% 90%, rgba(158, 42, 28, 0.09) 0%, transparent 45%);
+            color: var(--ink);
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .font-roman {
+            font-family: Georgia, 'Times New Roman', serif;
+            letter-spacing: 0.04em;
+        }
+
+        /* JS o'chiq bo'lganda (HTML Viewer'da) chiqadigan ogohlantirish */
+        #js-warning {
+            background: #9E2A1C;
+            color: #FFFDF8;
+            text-align: center;
+            padding: 12px 16px;
+            font-size: 16px;
+            font-weight: 700;
+            border-bottom: 3px solid #E6C365;
+        }
+
+        /* Konfetti qatlami */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* ========================================================
+           YUQORI PANEL (HEADER)
+           ======================================================== */
+        .topbar {
+            width: 100%;
+            flex-shrink: 0;
+            background: rgba(248, 243, 230, 0.96);
+            border-bottom: 2px solid rgba(198, 151, 38, 0.35);
+            box-shadow: 0 2px 8px rgba(36, 29, 26, 0.06);
+            padding: 8px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--terracotta);
+            color: var(--gold-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(230, 195, 101, 0.6);
+            box-shadow: 0 2px 6px rgba(158, 42, 28, 0.25);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-weight: 800;
+            font-size: 20px;
+            color: var(--terracotta);
+            letter-spacing: 0.03em;
+        }
+
+        /* Rejim tugmalari */
+        .mode-switch {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            background: rgba(237, 228, 208, 0.95);
+            padding: 4px;
+            border-radius: 14px;
+            border: 2px solid rgba(198, 151, 38, 0.45);
+            gap: 4px;
+        }
+
+        .mode-btn {
+            border: none;
+            background: transparent;
+            color: rgba(36, 29, 26, 0.78);
+            font-size: 13px;
+            font-weight: 800;
+            padding: 6px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .mode-btn:hover {
+            color: var(--ink);
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .mode-btn.active {
+            background: var(--terracotta);
+            color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(158, 42, 28, 0.25);
+        }
+
+        /* Oraliq tugmalari */
+        .range-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .range-pill {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 2px solid rgba(198, 151, 38, 0.45);
+            background: rgba(255, 255, 255, 0.85);
+            color: rgba(36, 29, 26, 0.85);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .range-pill:hover {
+            border-color: var(--gold);
+        }
+
+        .range-pill.active {
+            border-color: var(--terracotta);
+            background: var(--terracotta);
+            color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(158, 42, 28, 0.25);
+        }
+
+        /* O'ng panel: Statistika va sozlamalar */
+        .tools-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(198, 151, 38, 0.45);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-correct { color: var(--emerald); }
+        .stat-wrong { color: var(--terracotta); }
+        .stat-streak { color: var(--gold-dark); }
+
+        .stat-divider {
+            width: 1px;
+            height: 16px;
+            background: rgba(198, 151, 38, 0.4);
+        }
+
+        .tool-btn {
+            padding: 6px 10px;
+            border-radius: 11px;
+            background: var(--marble);
+            border: 1px solid rgba(198, 151, 38, 0.55);
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.15s ease;
+        }
+
+        .tool-btn:hover {
+            background: rgba(198, 151, 38, 0.25);
+        }
+
+        .tool-btn.fullscreen-btn {
+            background: rgba(158, 42, 28, 0.1);
+            border-color: rgba(158, 42, 28, 0.4);
+            color: var(--terracotta);
+            font-weight: 800;
+        }
+
+        .tool-btn.fullscreen-btn:hover {
+            background: rgba(158, 42, 28, 0.18);
+        }
+
+        /* ========================================================
+           ASOSIY ISH MAYDONI (CHAP: O'QUVCHILAR, O'NG: O'YIN)
+           ======================================================== */
+        .workspace {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .marble-card {
+            background: linear-gradient(155deg, #FFFDF8 0%, #EFE6D3 100%);
+            border: 2px solid #D5C4A1;
+            box-shadow:
+                inset 0 2px 4px rgba(255, 255, 255, 0.9),
+                0 8px 22px rgba(36, 29, 26, 0.08);
+            border-radius: 20px;
+        }
+
+        /* CHAP PANEL: O'QUVCHILAR */
+        .sidebar {
+            width: 100%;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(198, 151, 38, 0.35);
+            flex-shrink: 0;
+        }
+
+        .sidebar-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .sidebar-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-weight: 800;
+            font-size: 16px;
+            color: var(--terracotta);
+        }
+
+        .count-badge {
+            font-size: 12px;
+            font-weight: 800;
+            background: rgba(198, 151, 38, 0.22);
+            color: var(--gold-dark);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .sidebar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .legend-text {
+            font-size: 11px;
+            font-weight: 700;
+            color: rgba(36, 29, 26, 0.6);
+            display: none;
+        }
+
+        .reset-btn {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 9px;
+            background: var(--marble);
+            border: 1px solid rgba(198, 151, 38, 0.45);
+            color: var(--terracotta);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .reset-btn:hover {
+            background: rgba(158, 42, 28, 0.14);
+        }
+
+        .reset-btn.confirm {
+            background: var(--terracotta);
+            color: #FFFFFF;
+            border-color: var(--terracotta);
+        }
+
+        /* O'quvchilar ro'yxati */
+        .student-list {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .student-item {
+            width: 100%;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(198, 151, 38, 0.35);
+            background: rgba(255, 255, 255, 0.88);
+            color: var(--ink);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .student-item:hover {
+            background: rgba(198, 151, 38, 0.18);
+        }
+
+        .student-item.active {
+            background: var(--terracotta);
+            color: #FFFFFF;
+            border-color: var(--terracotta);
+            box-shadow: 0 3px 8px rgba(158, 42, 28, 0.25);
+        }
+
+        .student-name-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .student-rank {
+            font-size: 13px;
+            font-weight: 800;
+            width: 22px;
+            flex-shrink: 0;
+            color: rgba(36, 29, 26, 0.48);
+        }
+
+        .student-item.active .student-rank {
+            color: var(--gold-light);
+        }
+
+        .student-name {
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .student-scores {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+            font-size: 11px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .score-pill {
+            padding: 2px 5px;
+            border-radius: 6px;
+            line-height: 1.2;
+        }
+
+        .score-attempt {
+            background: var(--marble);
+            color: rgba(36, 29, 26, 0.82);
+        }
+
+        .student-item.active .score-attempt {
+            background: rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+        }
+
+        .score-correct {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .student-item.active .score-correct {
+            background: #10B981;
+            color: #FFFFFF;
+        }
+
+        .score-time {
+            background: #FEF3C7;
+            color: var(--gold-dark);
+        }
+
+        .student-item.active .score-time {
+            background: rgba(230, 195, 101, 0.28);
+            color: #FFFDF8;
+        }
+
+        /* ========================================================
+           O'NG PANEL: ASOSIY O'YIN MAYDONI
+           ======================================================== */
+        .play-area {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .question-card {
+            flex: 1;
+            min-height: 220px;
+            padding: 16px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            overflow-y: auto;
+            border-radius: 24px;
+        }
+
+        .question-inner {
+            margin: auto 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Faol o'quvchi yorlig'i */
+        .active-student-badge {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 6px 18px;
+            border-radius: 999px;
+            background: rgba(158, 42, 28, 0.1);
+            border: 2px solid rgba(158, 42, 28, 0.32);
+            color: var(--terracotta);
+            font-weight: 800;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .badge-sep {
+            color: rgba(148, 110, 18, 0.45);
+        }
+
+        .badge-att {
+            font-size: 14px;
+            color: rgba(36, 29, 26, 0.82);
+        }
+
+        .badge-cor {
+            font-size: 14px;
+            color: var(--emerald);
+        }
+
+        .badge-time {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--gold-dark);
+            background: rgba(254, 243, 199, 0.9);
+            border: 1px solid rgba(198, 151, 38, 0.45);
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+            transition: all 0.2s ease;
+        }
+
+        .badge-time.stopped-correct {
+            background: #D1FAE5;
+            border-color: #34D399;
+            color: #065F46;
+        }
+
+        .badge-time.stopped-wrong {
+            background: #FEE2E2;
+            border-color: rgba(158, 42, 28, 0.4);
+            color: var(--terracotta);
+        }
+
+        .prompt-label {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(36, 29, 26, 0.62);
+            margin-bottom: 4px;
+        }
+
+        .target-number {
+            font-weight: 900;
+            font-size: 68px;
+            line-height: 1.05;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+            padding: 4px 12px;
+        }
+
+        .target-number.roman-style {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 62px;
+            color: var(--terracotta);
+            letter-spacing: 0.06em;
+        }
+
+        .target-number.error-style {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 58px;
+            color: var(--terracotta);
+            letter-spacing: 0.06em;
+            background: rgba(254, 242, 242, 0.95);
+            border: 2px dashed rgba(158, 42, 28, 0.48);
+            border-radius: 18px;
+            padding: 6px 24px;
+            display: inline-block;
+        }
+
+        .error-hint-badge {
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: #FEF3C7;
+            border: 1px solid rgba(198, 151, 38, 0.55);
+            color: var(--gold-dark);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Javob oynasi */
+        .answer-box {
+            width: 100%;
+            max-width: 720px;
+            min-height: 76px;
+            background: var(--parchment);
+            border: 2px dashed rgba(198, 151, 38, 0.75);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 18px;
+            transition: all 0.2s ease;
+        }
+
+        .answer-box.correct {
+            background: var(--emerald-bg);
+            border: 2px solid var(--emerald-border);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+        }
+
+        .answer-box.wrong {
+            background: var(--danger-bg);
+            border: 2px solid var(--terracotta);
+        }
+
+        .answer-text {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-weight: 800;
+            font-size: 44px;
+            color: var(--terracotta);
+            letter-spacing: 0.12em;
+            word-break: break-all;
+        }
+
+        .answer-text.arabic-input {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: var(--ink);
+            letter-spacing: 0.06em;
+        }
+
+        .answer-placeholder {
+            font-size: 16px;
+            font-weight: 600;
+            color: rgba(36, 29, 26, 0.42);
+        }
+
+        /* Natija va tushuntirish oynasi */
+        .feedback-box {
+            width: 100%;
+            max-width: 720px;
+            border-radius: 18px;
+            padding: 12px 16px;
+            border: 2px solid transparent;
+            text-align: center;
+            animation: popIn 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .feedback-box.correct {
+            background: var(--emerald-bg);
+            border-color: #34D399;
+        }
+
+        .feedback-box.wrong {
+            background: var(--danger-bg);
+            border-color: rgba(158, 42, 28, 0.5);
+        }
+
+        .feedback-box.warn {
+            background: rgba(198, 151, 38, 0.16);
+            border-color: var(--gold);
+        }
+
+        .feedback-title {
+            font-weight: 800;
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .feedback-box.correct .feedback-title { color: #065F46; }
+        .feedback-box.wrong .feedback-title { color: var(--terracotta); }
+        .feedback-box.warn .feedback-title { color: var(--gold-dark); }
+
+        .feedback-detail {
+            font-size: 15px;
+            font-weight: 600;
+            color: rgba(36, 29, 26, 0.82);
+            line-height: 1.45;
+        }
+
+        .feedback-actions {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .retry-btn {
+            padding: 8px 16px;
+            border-radius: 12px;
+            background: #FFFFFF;
+            border: 2px solid rgba(158, 42, 28, 0.4);
+            color: var(--terracotta);
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .retry-btn:hover {
+            background: var(--marble);
+        }
+
+        /* Rimdan -> Songa yordam qatori */
+        .roman-ref-bar {
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(198, 151, 38, 0.42);
+            border-radius: 14px;
+            padding: 7px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .roman-ref-bar b {
+            font-family: Georgia, 'Times New Roman', serif;
+            color: var(--terracotta);
+        }
+
+        /* ========================================================
+           KLAVIATURA TUGMALARI (RIM VA 0-9)
+           ======================================================== */
+        .keypad-roman {
+            flex-shrink: 0;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .keypad-arabic {
+            flex-shrink: 0;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .roman-btn {
+            background: linear-gradient(180deg, #FFFDF9 0%, #EAE0C8 100%);
+            border: 2px solid #C8B287;
+            box-shadow: 0 5px 0 #AE976A, 0 8px 14px rgba(36, 29, 26, 0.1);
+            border-radius: 16px;
+            padding: 18px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+        }
+
+        .roman-btn:hover:not(:disabled) {
+            border-color: var(--gold);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 var(--gold-dark), 0 10px 18px rgba(198, 151, 38, 0.22);
+        }
+
+        .roman-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--gold-dark);
+        }
+
+        .roman-sym {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-weight: 800;
+            font-size: 40px;
+            color: var(--terracotta);
+            line-height: 1;
+        }
+
+        .hint-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: rgba(36, 29, 26, 0.65);
+            margin-top: 5px;
+        }
+
+        /* 0-9 tugmalari ixcham */
+        .arabic-btn {
+            padding: 10px 6px;
+            border-radius: 14px;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        /* ========================================================
+           BOSHQARUV TUGMALARI (PASTKI QATOR)
+           ======================================================== */
+        .controls-row {
+            flex-shrink: 0;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .ctrl-btn {
+            padding: 13px 10px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            border: 2px solid rgba(198, 151, 38, 0.5);
+            background: var(--marble);
+            color: var(--ink);
+            transition: all 0.12s ease;
+        }
+
+        .ctrl-btn:hover:not(:disabled) {
+            background: rgba(198, 151, 38, 0.25);
+        }
+
+        .ctrl-btn.clear-btn {
+            color: var(--terracotta);
+        }
+
+        .ctrl-btn.clear-btn:hover {
+            background: rgba(158, 42, 28, 0.14);
+        }
+
+        .btn-check {
+            border: none;
+            background: linear-gradient(180deg, #1E8E49 0%, #156B36 100%);
+            box-shadow: 0 4px 0 #0D4723, 0 6px 14px rgba(21, 107, 54, 0.28);
+            color: #FFFFFF;
+            font-size: 17px;
+        }
+
+        .btn-check:hover:not(:disabled) {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+            background: linear-gradient(180deg, #1E8E49 0%, #156B36 100%);
+        }
+
+        .btn-check:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0D4723;
+        }
+
+        .btn-check:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-gold {
+            border: none;
+            background: linear-gradient(180deg, #D9AE3B 0%, #B3881A 100%);
+            box-shadow: 0 4px 0 #7E5D0C, 0 6px 14px rgba(179, 136, 26, 0.25);
+            color: var(--ink);
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+            background: linear-gradient(180deg, #D9AE3B 0%, #B3881A 100%);
+        }
+
+        .btn-gold:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #7E5D0C;
+        }
+
+        .btn-gold-sm {
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* Toast bildirishnoma */
+        .app-toast {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            padding: 10px 18px;
+            border-radius: 14px;
+            background: rgba(36, 29, 26, 0.92);
+            color: var(--parchment);
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(198, 151, 38, 0.6);
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            text-align: center;
+            max-width: 90vw;
+        }
+
+        /* Animatsiyalar */
+        @keyframes popIn {
+            0% { transform: scale(0.93); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* Scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(213, 196, 161, 0.25);
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(198, 151, 38, 0.6);
+            border-radius: 999px;
+        }
+
+        /* ========================================================
+           MOSLASHUVCHANLIK (ELEKTRON DOSKA VA KICHIK EKRANLAR)
+           ======================================================== */
+        @media (min-width: 768px) {
+            body {
+                height: 100vh;
+                overflow: hidden;
+            }
+            .workspace {
+                flex-direction: row;
+                overflow: hidden;
+            }
+            .sidebar {
+                width: 280px;
+                height: 100%;
+            }
+            .student-list {
+                grid-template-columns: 1fr;
+            }
+            .play-area {
+                height: 100%;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .sidebar {
+                width: 470px;
+            }
+            .legend-text {
+                display: inline;
+            }
+            .student-list {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(11, minmax(34px, 1fr));
+            }
+            .target-number {
+                font-size: 84px;
+            }
+            .target-number.roman-style,
+            .target-number.error-style {
+                font-size: 72px;
+            }
+            .roman-sym {
+                font-size: 46px;
+            }
+            .roman-btn {
+                padding: 22px 8px;
+            }
+            .arabic-btn {
+                padding: 12px 8px;
+                font-size: 28px;
+            }
+        }
+
+        @media (min-width: 1500px) {
+            .sidebar {
+                width: 530px;
+            }
+            .student-name {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Oddiy HTML Viewer'da ochilganda ko'rinadigan ogohlantirish -->
+    <div id="js-warning">
+        ⚠️ O'yin to'liq ishlashi uchun ushbu faylni Google Chrome brauzerida oching!
+    </div>
+
+    <!-- Konfetti qatlami -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- YUQORI MENYU (HEADER) -->
+    <header class="topbar">
+        <div class="brand-group">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 21h18M4 18h16M6 18V9M10 18V9M14 18V9M18 18V9M3 9h18L12 3 3 9z"/>
+                    </svg>
+                </div>
+                <h1 class="brand-title">Rim Raqamlari</h1>
+            </div>
+
+            <!-- Rejim almashtirish tugmalari -->
+            <div class="mode-switch" role="tablist" aria-label="O'yin rejimlari">
+                <button id="mode-to-roman" onclick="setMode('to-roman')" class="mode-btn active">
+                    Sondan → Rimga
+                </button>
+                <button id="mode-to-arabic" onclick="setMode('to-arabic')" class="mode-btn">
+                    Rimdan → Songa
+                </button>
+                <button id="mode-find-error" onclick="setMode('find-error')" class="mode-btn">
+                    ⚠️ Xatoni top
+                </button>
+            </div>
+        </div>
+
+        <!-- Oraliq tanlash tugmalari -->
+        <div class="range-group" aria-label="Sonlar oralig'i">
+            <button id="range-20" onclick="setRange(20)" class="range-pill">1–20</button>
+            <button id="range-100" onclick="setRange(100)" class="range-pill active">1–100</button>
+            <button id="range-1000" onclick="setRange(1000)" class="range-pill">1–1000</button>
+            <button id="range-3999" onclick="setRange(3999)" class="range-pill">1–3999</button>
+        </div>
+
+        <!-- Statistika va boshqaruv tugmalari -->
+        <div class="tools-group">
+            <div class="stat-bar" title="Joriy o'quvchi statistikasi">
+                <span class="stat-item stat-correct">✅ <span id="stat-correct">0</span></span>
+                <span class="stat-divider"></span>
+                <span class="stat-item stat-wrong">❌ <span id="stat-wrong">0</span></span>
+                <span class="stat-divider"></span>
+                <span class="stat-item stat-streak">🔥 <span id="stat-streak">0</span></span>
+            </div>
+
+            <button onclick="toggleHelp()" class="tool-btn" title="Yordamni yoqish yoki o'chirish">
+                <span>💡</span>
+                <span id="help-label">Yordam: Yoniq</span>
+            </button>
+
+            <button onclick="toggleSound()" class="tool-btn" title="Ovozni yoqish yoki o'chirish">
+                <span id="sound-icon">🔊</span>
+            </button>
+
+            <button onclick="toggleFullscreen()" class="tool-btn fullscreen-btn" title="To'liq ekran rejimi">
+                <span id="fullscreen-icon">⛶</span>
+                <span id="fullscreen-label">To'liq ekran</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ASOSIY ISH MAYDONI -->
+    <div class="workspace">
+
+        <!-- CHAP OYNA: O'QUVCHILAR RO'YXATI -->
+        <aside class="sidebar marble-card">
+            <div class="sidebar-header">
+                <div class="sidebar-title-wrap">
+                    <span style="font-size:18px;">👥</span>
+                    <h2 class="sidebar-title">O'quvchilar</h2>
+                    <span class="count-badge">21</span>
+                </div>
+                <div class="sidebar-actions">
+                    <span class="legend-text">🎯 Urinish • ✅ Ball • ⏱ O'rtacha</span>
+                    <button id="btn-reset-stats" onclick="handleResetStats()" class="reset-btn" title="Barcha natijalarni nolga tushirish">
+                        ↺ Tozalash
+                    </button>
+                </div>
+            </div>
+
+            <div id="student-list" class="student-list custom-scroll">
+                <!-- JavaScript orqali to'ldiriladi -->
+            </div>
+        </aside>
+
+        <!-- O'NG OYNA: O'YIN MAYDONI -->
+        <main class="play-area">
+
+            <!-- 1. Savol va Javob kartochkasi -->
+            <div class="question-card marble-card custom-scroll">
+                <div class="question-inner">
+                    <!-- Faol o'quvchi va bali -->
+                    <div class="active-student-badge">
+                        <span>👤</span>
+                        <span id="active-student-name">Xalimaxon</span>
+                        <span class="badge-sep">|</span>
+                        <span class="badge-att" title="Urinishlar">🎯 <span id="active-student-attempts">0</span></span>
+                        <span class="badge-cor" title="To'g'ri javoblar">✅ <span id="active-student-correct">0</span></span>
+                        <span class="badge-sep">|</span>
+                        <span id="live-timer-badge" class="badge-time" title="Joriy misolga ketayotgan vaqt">⏱ <span id="live-timer-text">0.0s</span></span>
+                    </div>
+
+                    <div>
+                        <p id="prompt-label" class="prompt-label">Rim raqamida yozing:</p>
+                        <div id="target-number" class="target-number">47</div>
+                        <div id="error-hint-badge" class="error-hint-badge hidden">
+                            <span>💡</span>
+                            <span id="error-hint-text"></span>
+                        </div>
+                    </div>
+
+                    <!-- Javob oynasi -->
+                    <div id="answer-box" class="answer-box">
+                        <span id="answer-text" class="answer-text"></span>
+                        <span id="answer-placeholder" class="answer-placeholder">
+                            Pastdagi Rim tugmalarini bosing yoki klaviaturadan yozing...
+                        </span>
+                    </div>
+
+                    <!-- Natija va tushuntirish -->
+                    <div id="feedback-box" class="feedback-box hidden">
+                        <div id="feedback-title" class="feedback-title"></div>
+                        <div id="feedback-detail" class="feedback-detail"></div>
+                        <div id="feedback-actions" class="feedback-actions hidden">
+                            <button onclick="retryCurrent()" class="retry-btn">↺ Qayta urinish</button>
+                            <button onclick="generateNewNumber()" class="btn-gold btn-gold-sm">Keyingi son →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rimdan -> Songa rejimi uchun yordam paneli -->
+            <div id="roman-ref-bar" class="roman-ref-bar hidden">
+                <span><b>I</b>=1</span>
+                <span><b>V</b>=5</span>
+                <span><b>X</b>=10</span>
+                <span><b>L</b>=50</span>
+                <span><b>C</b>=100</span>
+                <span><b>D</b>=500</span>
+                <span><b>M</b>=1000</span>
+            </div>
+
+            <!-- 2A. 7 ta katta Rim tugmasi -->
+            <div id="keypad-roman" class="keypad-roman">
+                <button onclick="appendSymbol('I')" class="roman-btn">
+                    <span class="roman-sym">I</span>
+                    <span class="hint-val">1</span>
+                </button>
+                <button onclick="appendSymbol('V')" class="roman-btn">
+                    <span class="roman-sym">V</span>
+                    <span class="hint-val">5</span>
+                </button>
+                <button onclick="appendSymbol('X')" class="roman-btn">
+                    <span class="roman-sym">X</span>
+                    <span class="hint-val">10</span>
+                </button>
+                <button onclick="appendSymbol('L')" class="roman-btn">
+                    <span class="roman-sym">L</span>
+                    <span class="hint-val">50</span>
+                </button>
+                <button onclick="appendSymbol('C')" class="roman-btn">
+                    <span class="roman-sym">C</span>
+                    <span class="hint-val">100</span>
+                </button>
+                <button onclick="appendSymbol('D')" class="roman-btn">
+                    <span class="roman-sym">D</span>
+                    <span class="hint-val">500</span>
+                </button>
+                <button onclick="appendSymbol('M')" class="roman-btn">
+                    <span class="roman-sym">M</span>
+                    <span class="hint-val">1000</span>
+                </button>
+            </div>
+
+            <!-- 2B. 0-9 raqamli tugmalar (ixcham) -->
+            <div id="keypad-arabic" class="keypad-arabic hidden">
+                <button onclick="appendSymbol('1')" class="roman-btn arabic-btn">1</button>
+                <button onclick="appendSymbol('2')" class="roman-btn arabic-btn">2</button>
+                <button onclick="appendSymbol('3')" class="roman-btn arabic-btn">3</button>
+                <button onclick="appendSymbol('4')" class="roman-btn arabic-btn">4</button>
+                <button onclick="appendSymbol('5')" class="roman-btn arabic-btn">5</button>
+                <button onclick="appendSymbol('6')" class="roman-btn arabic-btn">6</button>
+                <button onclick="appendSymbol('7')" class="roman-btn arabic-btn">7</button>
+                <button onclick="appendSymbol('8')" class="roman-btn arabic-btn">8</button>
+                <button onclick="appendSymbol('9')" class="roman-btn arabic-btn">9</button>
+                <button onclick="appendSymbol('0')" class="roman-btn arabic-btn">0</button>
+            </div>
+
+            <!-- 3. Boshqaruv tugmalari -->
+            <div class="controls-row">
+                <button onclick="deleteLast()" class="ctrl-btn">⌫ O'chirish</button>
+                <button onclick="clearAnswer()" class="ctrl-btn clear-btn">Tozalash</button>
+                <button id="btn-check" onclick="checkAnswer()" class="ctrl-btn btn-check">✓ Tekshirish</button>
+                <button id="btn-next" onclick="generateNewNumber(true)" class="ctrl-btn btn-gold">🎲 Yangi son</button>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // JavaScript ishga tushgach, HTML Viewer ogohlantirishini darhol yashirish
+        (function hideJsWarning() {
+            const warn = document.getElementById('js-warning');
+            if (warn) warn.style.display = 'none';
+        })();
+
+        /* ========================================================
+           1. HOLAT (STATE) VA O'QUVCHILAR RO'YXATI
+           ======================================================== */
+        const STUDENT_NAMES = [
+            'Xalimaxon',
+            'Ergashali',
+            'Ikromjon',
+            'Mavlonbek',
+            'Ma’sumaxon',
+            'Abrorbek',
+            'Shoxjaxon',
+            'Nurbek',
+            'Muhammadyosir',
+            'Solijon',
+            'Muhammadazim',
+            'Sayfullo',
+            'Ruxsora',
+            'Nodirabegim',
+            'Begzodbek',
+            'Mirziyod',
+            'Muhammadxoliq',
+            'Iminjon',
+            'Farxodbek',
+            'Shoxuzar',
+            'Muxsinbek'
+        ];
+
+        const STORAGE_KEY = 'rim_raqamlari_students_v1';
+        let students = [];
+        let activeStudentId = 0;
+        let resetConfirmPending = false;
+        let resetConfirmTimer = null;
+        let currentMode = 'to-roman'; // 'to-roman' | 'to-arabic' | 'find-error'
+        let maxRange = 100;
+        let currentNumber = 0;
+        let currentErrorObj = null;
+        let userInput = '';
+        let status = 'playing';       // 'playing' | 'correct' | 'wrong'
+        let scoredCorrect = false;
+        let helpEnabled = true;
+        let soundEnabled = true;
+
+        // Vaqt o'lchagich (sekundomer) holati
+        let timerInterval = null;
+        let timerStartTs = 0;
+        let accumulatedTimeMs = 0;
+        let timerRunning = false;
+
+        /* ========================================================
+           2. SEKUNDOMER (VAQT O'LCHAGICH) FUNKSIYALARI
+           ======================================================== */
+        function updateTimerUI(state, elapsedMs) {
+            const badge = document.getElementById('live-timer-badge');
+            const text = document.getElementById('live-timer-text');
+            if (!badge || !text) return;
+
+            const sec = Math.max(0, elapsedMs / 1000).toFixed(1);
+            text.textContent = sec + 's';
+
+            badge.classList.remove('stopped-correct', 'stopped-wrong');
+            if (state === 'correct') {
+                badge.classList.add('stopped-correct');
+            } else if (state === 'wrong') {
+                badge.classList.add('stopped-wrong');
+            }
+        }
+
+        function startQuestionTimer() {
+            stopQuestionTimer(false);
+            accumulatedTimeMs = 0;
+            timerStartTs = performance.now();
+            timerRunning = true;
+            updateTimerUI('running', 0);
+            timerInterval = setInterval(() => {
+                if (!timerRunning) return;
+                const elapsed = accumulatedTimeMs + (performance.now() - timerStartTs);
+                updateTimerUI('running', elapsed);
+            }, 100);
+        }
+
+        function resetQuestionTimer() {
+            stopQuestionTimer(false);
+            accumulatedTimeMs = 0;
+            updateTimerUI('idle', 0);
+        }
+
+        function stopQuestionTimer(preserveElapsed = true, visualState = '') {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            let totalElapsed = accumulatedTimeMs;
+            if (timerRunning) {
+                totalElapsed = accumulatedTimeMs + (performance.now() - timerStartTs);
+                timerRunning = false;
+            }
+            if (preserveElapsed) {
+                accumulatedTimeMs = totalElapsed;
+            } else {
+                accumulatedTimeMs = 0;
+            }
+            updateTimerUI(visualState, preserveElapsed ? totalElapsed : 0);
+            return totalElapsed;
+        }
+
+        function resumeQuestionTimer() {
+            if (timerRunning) return;
+            timerStartTs = performance.now();
+            timerRunning = true;
+            updateTimerUI('running', accumulatedTimeMs);
+            timerInterval = setInterval(() => {
+                if (!timerRunning) return;
+                const elapsed = accumulatedTimeMs + (performance.now() - timerStartTs);
+                updateTimerUI('running', elapsed);
+            }, 100);
+        }
+
+        function formatAvgTime(student) {
+            const count = student ? (student.timedCorrect || 0) : 0;
+            if (!student || count <= 0 || !student.totalTimeMs) return '–';
+            const avgSec = (student.totalTimeMs / count) / 1000;
+            return avgSec.toFixed(1) + 's';
+        }
+
+        /* ========================================================
+           3. O'QUVCHILAR BILAN ISHLASH VA SAQLASH
+           ======================================================== */
+        function initStudents() {
+            let saved = null;
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) saved = JSON.parse(raw);
+            } catch (e) {
+                saved = null;
+            }
+
+            students = STUDENT_NAMES.map((name, idx) => {
+                const existing = Array.isArray(saved) ? saved.find(s => s.name === name) : null;
+                return {
+                    id: idx,
+                    name,
+                    attempts: existing ? (existing.attempts || 0) : 0,
+                    correct: existing ? (existing.correct || 0) : 0,
+                    wrong: existing ? (existing.wrong || 0) : 0,
+                    streak: existing ? (existing.streak || 0) : 0,
+                    totalTimeMs: existing ? (existing.totalTimeMs || 0) : 0,
+                    timedCorrect: existing
+                        ? (existing.timedCorrect !== undefined ? existing.timedCorrect : (existing.totalTimeMs > 0 ? (existing.correct || 0) : 0))
+                        : 0
+                };
+            });
+        }
+
+        function saveStudents() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+            } catch (e) {
+                // LocalStorage cheklangan bo'lsa, jimgina davom etamiz
+            }
+        }
+
+        function getActiveStudent() {
+            return students.find(s => s.id === activeStudentId) || students[0];
+        }
+
+        function renderStudentList() {
+            const container = document.getElementById('student-list');
+            if (!container) return;
+
+            const sortedStudents = [...students].sort((a, b) => {
+                // 1. Eng ko'p to'g'ri javob to'plagan yuqorida
+                if (b.correct !== a.correct) return b.correct - a.correct;
+                // 2. Ballar teng bo'lsa, har bir to'g'ri misolga kamroq o'rtacha vaqt sarflagan yuqorida
+                if (a.correct > 0) {
+                    const avgA = (a.timedCorrect > 0 && a.totalTimeMs > 0) ? (a.totalTimeMs / a.timedCorrect) : Infinity;
+                    const avgB = (b.timedCorrect > 0 && b.totalTimeMs > 0) ? (b.totalTimeMs / b.timedCorrect) : Infinity;
+                    if (Math.abs(avgA - avgB) > 50) return avgA - avgB;
+                    // 3. Vaqt ham teng bo'lsa, kamroq urinish sarflagan yuqorida
+                    if (a.attempts !== b.attempts) return a.attempts - b.attempts;
+                }
+                return a.id - b.id;
+            });
+
+            container.innerHTML = '';
+            sortedStudents.forEach((student, rankIdx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'student-item' + (student.id === activeStudentId ? ' active' : '');
+                btn.onclick = () => selectStudent(student.id);
+
+                let rankDisplay = `${rankIdx + 1}.`;
+                if (student.correct > 0) {
+                    if (rankIdx === 0) rankDisplay = '🥇';
+                    else if (rankIdx === 1) rankDisplay = '🥈';
+                    else if (rankIdx === 2) rankDisplay = '🥉';
+                }
+
+                const avgLabel = formatAvgTime(student);
+
+                btn.innerHTML = `
+                    <div class="student-name-wrap">
+                        <span class="student-rank">${rankDisplay}</span>
+                        <span class="student-name">${student.name}</span>
+                    </div>
+                    <div class="student-scores">
+                        <span class="score-pill score-attempt" title="Urinishlar">🎯 ${student.attempts}</span>
+                        <span class="score-pill score-correct" title="To'g'ri javoblar">✅ ${student.correct}</span>
+                        <span class="score-pill score-time" title="O'rtacha vaqt">⏱ ${avgLabel}</span>
+                    </div>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function updateScoreboard() {
+            const student = getActiveStudent();
+            if (!student) return;
+
+            const elCorrect = document.getElementById('stat-correct');
+            const elWrong = document.getElementById('stat-wrong');
+            const elStreak = document.getElementById('stat-streak');
+            const elName = document.getElementById('active-student-name');
+            const elAtt = document.getElementById('active-student-attempts');
+            const elCor = document.getElementById('active-student-correct');
+
+            if (elCorrect) elCorrect.textContent = student.correct;
+            if (elWrong) elWrong.textContent = student.wrong;
+            if (elStreak) elStreak.textContent = student.streak;
+            if (elName) elName.textContent = student.name;
+            if (elAtt) elAtt.textContent = student.attempts;
+            if (elCor) elCor.textContent = student.correct;
+        }
+
+        function selectStudent(id) {
+            activeStudentId = id;
+            updateScoreboard();
+            renderStudentList();
+            generateNewNumber(true);
+        }
+
+        function handleResetStats() {
+            const btn = document.getElementById('btn-reset-stats');
+            if (!resetConfirmPending) {
+                resetConfirmPending = true;
+                if (btn) {
+                    btn.classList.add('confirm');
+                    btn.textContent = 'Tasdiqlash?';
+                }
+                if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+                resetConfirmTimer = setTimeout(() => {
+                    resetConfirmPending = false;
+                    if (btn) {
+                        btn.classList.remove('confirm');
+                        btn.textContent = '↺ Tozalash';
+                    }
+                }, 3500);
+                return;
+            }
+
+            resetConfirmPending = false;
+            if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+            if (btn) {
+                btn.classList.remove('confirm');
+                btn.textContent = '↺ Tozalash';
+            }
+
+            playSound('click');
+            students.forEach(st => {
+                st.attempts = 0;
+                st.correct = 0;
+                st.wrong = 0;
+                st.streak = 0;
+                st.totalTimeMs = 0;
+                st.timedCorrect = 0;
+            });
+            saveStudents();
+            updateScoreboard();
+            renderStudentList();
+            resetQuestionTimer();
+            showToast("Barcha o'quvchilar natijalari nolga tushirildi.");
+        }
+
+        /* ========================================================
+           4. RIM RAQAMLARI MANTIQI VA XATO MISOLLAR GENERATORI
+           ======================================================== */
+        const ROMAN_MAP = [
+            { value: 1000, symbol: 'M' },
+            { value: 900, symbol: 'CM' },
+            { value: 500, symbol: 'D' },
+            { value: 400, symbol: 'CD' },
+            { value: 100, symbol: 'C' },
+            { value: 90, symbol: 'XC' },
+            { value: 50, symbol: 'L' },
+            { value: 40, symbol: 'XL' },
+            { value: 10, symbol: 'X' },
+            { value: 9, symbol: 'IX' },
+            { value: 5, symbol: 'V' },
+            { value: 4, symbol: 'IV' },
+            { value: 1, symbol: 'I' }
+        ];
+
+        function toRoman(num) {
+            let n = num;
+            let res = '';
+            for (const item of ROMAN_MAP) {
+                while (n >= item.value) {
+                    res += item.symbol;
+                    n -= item.value;
+                }
+            }
+            return res;
+        }
+
+        function getDecompositionText(num, mode) {
+            const parts = [];
+            let n = num;
+            for (const item of ROMAN_MAP) {
+                let count = 0;
+                while (n >= item.value) {
+                    count++;
+                    n -= item.value;
+                }
+                if (count > 0) {
+                    const sym = item.symbol.repeat(count);
+                    const val = item.value * count;
+                    parts.push(mode === 'to-roman' ? `${val} = ${sym}` : `${sym} = ${val}`);
+                }
+            }
+            return 'Tushuntirish: ' + parts.join('  •  ');
+        }
+
+        function generateErrorProblem(max) {
+            const candidates = [];
+
+            // 1. 4 marta takrorlanish xatolari (IIII, VIIII, XXXX, LXXXX, CCCC, DCCCC)
+            for (let i = 0; i < 6; i++) {
+                const base = Math.floor(Math.random() * max) + 1;
+                const correct = toRoman(base);
+                if (correct.includes('IV')) {
+                    candidates.push({
+                        number: base,
+                        wrongRoman: correct.replace('IV', 'IIII'),
+                        hint: "Bir belgi ketma-ket 3 martadan ko'p yozilmaydi!",
+                        reason: `Xato: "IIII" (4 marta takrorlangan). 4 soni "IV" (5 − 1) ko'rinishida yoziladi.`
+                    });
+                }
+                if (correct.includes('IX')) {
+                    candidates.push({
+                        number: base,
+                        wrongRoman: correct.replace('IX', 'VIIII'),
+                        hint: "I belgisi 4 marta ketma-ket yozilmaydi!",
+                        reason: `Xato: "VIIII" (I 4 marta takrorlangan). 9 soni "IX" (10 − 1) ko'rinishida yoziladi.`
+                    });
+                }
+                if (correct.includes('XL')) {
+                    candidates.push({
+                        number: base,
+                        wrongRoman: correct.replace('XL', 'XXXX'),
+                        hint: "X belgisi ketma-ket 4 marta yozilmaydi!",
+                        reason: `Xato: "XXXX" (4 marta takrorlangan). 40 soni "XL" (50 − 10) ko'rinishida yoziladi.`
+                    });
+                }
+                if (correct.includes('XC')) {
+                    candidates.push({
+                        number: base,
+                        wrongRoman: correct.replace('XC', 'LXXXX'),
+                        hint: "X belgisi ketma-ket 4 marta yozilmaydi!",
+                        reason: `Xato: "LXXXX" (X 4 marta takrorlangan). 90 soni "XC" (100 − 10) ko'rinishida yoziladi.`
+                    });
+                }
+                if (correct.includes('CD')) {
+                    candidates.push({
+                        number: base,
+                        wrongRoman: correct.replace('CD', 'CCCC'),
+                        hint: "C belgisi ketma-ket 4 marta yozilmaydi!",
+                        reason: `Xato: "CCCC" (4 marta takrorlangan). 400 soni "CD" (500 − 100) ko'rinishida yoziladi.`
+                    });
+                }
+                if (correct.includes('CM')) {
+                    candidates.push({
+                        number: base,
+                        wrongRoman: correct.replace('CM', 'DCCCC'),
+                        hint: "C belgisi ketma-ket 4 marta yozilmaydi!",
+                        reason: `Xato: "DCCCC" (C 4 marta takrorlangan). 900 soni "CM" (1000 − 100) ko'rinishida yoziladi.`
+                    });
+                }
+            }
+
+            // 2. Oldindan tayyorlangan klassik qoidabuzarliklar (V, L, D takrorlanishi va noto'g'ri ayirish)
+            const classicErrors = [
+                { number: 4, wrongRoman: 'IIII', hint: "I belgisi 4 marta yozilmaydi!", reason: '4 soni "IIII" emas, "IV" deb yoziladi.' },
+                { number: 8, wrongRoman: 'IIX', hint: "Ayirishda chapda faqat 1 ta kichik belgi bo'ladi!", reason: '8 soni "IIX" emas, "VIII" (5 + 3) deb yoziladi.' },
+                { number: 9, wrongRoman: 'VIIII', hint: "I belgisi 4 marta takrorlanmaydi!", reason: '9 soni "VIIII" emas, "IX" (10 − 1) deb yoziladi.' },
+                { number: 10, wrongRoman: 'VV', hint: "V, L, D belgilari hech qachon takrorlanmaydi!", reason: '"V" (5) belgisi ikki marta yozilmaydi. 10 = "X".' },
+                { number: 14, wrongRoman: 'XIIII', hint: "I belgisi 4 marta takrorlanmaydi!", reason: '14 soni "XIIII" emas, "XIV" deb yoziladi.' },
+                { number: 15, wrongRoman: 'VVV', hint: "V belgisi takrorlanmaydi!", reason: '"V" belgisi takrorlanmaydi. 15 = "XV".' },
+                { number: 18, wrongRoman: 'XIIX', hint: "Ikkita I ni ayirib bo'lmaydi!", reason: '18 soni "XIIX" emas, "XVIII" deb yoziladi.' },
+                { number: 19, wrongRoman: 'XVIIII', hint: "I belgisi 4 marta takrorlanmaydi!", reason: '19 soni "XVIIII" emas, "XIX" deb yoziladi.' },
+                { number: 20, wrongRoman: 'XVV', hint: "V belgisi takrorlanmaydi!", reason: '"VV" o\'rniga "X" yoziladi. 20 = "XX".' },
+                { number: 45, wrongRoman: 'VL', hint: "V (5) belgisini ayirib bo'lmaydi!", reason: '"V" hech qachon ayirilmaydi. 45 = 40 + 5 = "XLV".' },
+                { number: 49, wrongRoman: 'IL', hint: "I ni faqat V va X dan ayirish mumkin!", reason: '"I" ni "L" (50) dan ayirib bo\'lmaydi. 49 = 40 + 9 = "XLIX".' },
+                { number: 95, wrongRoman: 'VC', hint: "V (5) belgisini ayirib bo'lmaydi!", reason: '"V" hech qachon ayirilmaydi. 95 = 90 + 5 = "XCV".' },
+                { number: 99, wrongRoman: 'IC', hint: "I ni faqat V va X dan ayirish mumkin!", reason: '"I" ni "C" (100) dan ayirib bo\'lmaydi. 99 = 90 + 9 = "XCIX".' },
+                { number: 100, wrongRoman: 'LL', hint: "V, L, D belgilari takrorlanmaydi!", reason: '"L" (50) belgisi takrorlanmaydi. 100 = "C".' },
+                { number: 490, wrongRoman: 'XD', hint: "X ni faqat L va C dan ayirish mumkin!", reason: '"X" ni "D" (500) dan ayirib bo\'lmaydi. 490 = 400 + 90 = "CDXC".' },
+                { number: 990, wrongRoman: 'XM', hint: "X ni faqat L va C dan ayirish mumkin!", reason: '"X" ni "M" (1000) dan ayirib bo\'lmaydi. 990 = 900 + 90 = "CMXC".' },
+                { number: 999, wrongRoman: 'IM', hint: "I ni faqat V va X dan ayirish mumkin!", reason: '"I" ni "M" (1000) dan ayirib bo\'lmaydi. 999 = "CMXCIX".' },
+                { number: 1000, wrongRoman: 'DD', hint: "V, L, D belgilari takrorlanmaydi!", reason: '"D" (500) belgisi takrorlanmaydi. 1000 = "M".' }
+            ];
+
+            classicErrors.forEach(item => {
+                if (item.number <= max) candidates.push(item);
+            });
+
+            // Avvalgi misol takrorlanmasligi uchun filtrlash
+            const filtered = candidates.filter(c => c.number !== currentNumber);
+            const pool = filtered.length > 0 ? filtered : candidates;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        /* ========================================================
+           5. REJIM, ORALIQ VA YANGI MISOL BOSHQARUVI
+           ======================================================== */
+        function setMode(mode) {
+            playSound('click');
+            currentMode = mode;
+
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById('mode-' + mode);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            const keypadRoman = document.getElementById('keypad-roman');
+            const keypadArabic = document.getElementById('keypad-arabic');
+            const promptLabel = document.getElementById('prompt-label');
+            const placeholder = document.getElementById('answer-placeholder');
+            const answerText = document.getElementById('answer-text');
+
+            if (mode === 'to-roman') {
+                keypadRoman.classList.remove('hidden');
+                keypadArabic.classList.add('hidden');
+                promptLabel.textContent = 'Rim raqamida yozing:';
+                placeholder.textContent = 'Pastdagi Rim tugmalarini bosing yoki klaviaturadan yozing...';
+                answerText.classList.remove('arabic-input');
+            } else if (mode === 'to-arabic') {
+                keypadRoman.classList.add('hidden');
+                keypadArabic.classList.remove('hidden');
+                promptLabel.textContent = 'Oddiy sonda yozing:';
+                placeholder.textContent = 'Pastdagi raqam tugmalarini bosing yoki klaviaturadan yozing...';
+                answerText.classList.add('arabic-input');
+            } else {
+                keypadRoman.classList.remove('hidden');
+                keypadArabic.classList.add('hidden');
+                promptLabel.textContent = "Xato Rim raqamini to'g'rilab yozing:";
+                placeholder.textContent = "To'g'ri Rim raqamini tugmalar orqali yozing...";
+                answerText.classList.remove('arabic-input');
+            }
+
+            updateHelpVisibility();
+            generateNewNumber(false);
+        }
+
+        function setRange(max) {
+            playSound('click');
+            maxRange = max;
+            document.querySelectorAll('.range-pill').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById('range-' + max);
+            if (activeBtn) activeBtn.classList.add('active');
+            generateNewNumber(false);
+        }
+
+        function generateNewNumber(autoStartTimer = true) {
+            playSound('click');
+            userInput = '';
+            status = 'playing';
+            scoredCorrect = false;
+            currentErrorObj = null;
+
+            const targetEl = document.getElementById('target-number');
+            const errorHintBadge = document.getElementById('error-hint-badge');
+            const errorHintText = document.getElementById('error-hint-text');
+
+            if (currentMode === 'find-error') {
+                currentErrorObj = generateErrorProblem(maxRange);
+                currentNumber = currentErrorObj.number;
+                targetEl.textContent = currentErrorObj.wrongRoman;
+                targetEl.className = 'target-number error-style';
+                errorHintText.textContent = currentErrorObj.hint;
+                if (helpEnabled) {
+                    errorHintBadge.classList.remove('hidden');
+                } else {
+                    errorHintBadge.classList.add('hidden');
+                }
+            } else {
+                let nextNum = Math.floor(Math.random() * maxRange) + 1;
+                if (maxRange > 1 && nextNum === currentNumber) {
+                    nextNum = (nextNum % maxRange) + 1;
+                }
+                currentNumber = nextNum;
+                errorHintBadge.classList.add('hidden');
+
+                if (currentMode === 'to-roman') {
+                    targetEl.textContent = String(currentNumber);
+                    targetEl.className = 'target-number';
+                } else {
+                    targetEl.textContent = toRoman(currentNumber);
+                    targetEl.className = 'target-number roman-style';
+                }
+            }
+
+            document.getElementById('btn-check').disabled = false;
+            document.getElementById('btn-next').textContent = '🎲 Yangi son';
+            resetAnswerBoxStyle();
+            hideFeedback();
+            renderAnswer();
+
+            if (autoStartTimer) {
+                startQuestionTimer();
+            } else {
+                resetQuestionTimer();
+            }
+        }
+
+        /* ========================================================
+           6. JAVOB KIRITISH VA TEKSHIRISH
+           ======================================================== */
+        function renderAnswer() {
+            const ansText = document.getElementById('answer-text');
+            const placeholder = document.getElementById('answer-placeholder');
+            if (userInput.length > 0) {
+                ansText.textContent = userInput;
+                placeholder.classList.add('hidden');
+            } else {
+                ansText.textContent = '';
+                placeholder.classList.remove('hidden');
+            }
+        }
+
+        function resetAnswerBoxStyle() {
+            const box = document.getElementById('answer-box');
+            if (box) box.className = 'answer-box';
+        }
+
+        function hideFeedback() {
+            const fbBox = document.getElementById('feedback-box');
+            const fbActions = document.getElementById('feedback-actions');
+            if (fbBox) fbBox.classList.add('hidden');
+            if (fbActions) fbActions.classList.add('hidden');
+        }
+
+        function appendSymbol(sym) {
+            if (status === 'correct') return;
+            if (status === 'wrong') {
+                status = 'playing';
+                userInput = '';
+                resetAnswerBoxStyle();
+                hideFeedback();
+                document.getElementById('btn-check').disabled = false;
+                if (accumulatedTimeMs > 0) resumeQuestionTimer();
+            }
+
+            const maxLen = currentMode === 'to-arabic' ? 4 : 15;
+            if (userInput.length >= maxLen) return;
+
+            if (currentMode === 'to-arabic' && userInput === '0') {
+                userInput = sym;
+            } else {
+                userInput += sym;
+            }
+            playSound('click');
+            renderAnswer();
+        }
+
+        function deleteLast() {
+            if (status === 'correct' || !userInput) return;
+            if (status === 'wrong') {
+                status = 'playing';
+                resetAnswerBoxStyle();
+                hideFeedback();
+                document.getElementById('btn-check').disabled = false;
+                if (accumulatedTimeMs > 0) resumeQuestionTimer();
+            }
+            playSound('click');
+            userInput = userInput.slice(0, -1);
+            renderAnswer();
+        }
+
+        function clearAnswer() {
+            if (status === 'correct') return;
+            playSound('click');
+            userInput = '';
+            status = 'playing';
+            resetAnswerBoxStyle();
+            hideFeedback();
+            document.getElementById('btn-check').disabled = false;
+            renderAnswer();
+        }
+
+        function retryCurrent() {
+            playSound('click');
+            userInput = '';
+            status = 'playing';
+            resetAnswerBoxStyle();
+            hideFeedback();
+            document.getElementById('btn-check').disabled = false;
+            renderAnswer();
+            if (accumulatedTimeMs > 0) resumeQuestionTimer();
+        }
+
+        function checkAnswer() {
+            if (status === 'correct') return;
+
+            const box = document.getElementById('answer-box');
+            const fbBox = document.getElementById('feedback-box');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbDetail = document.getElementById('feedback-detail');
+            const fbActions = document.getElementById('feedback-actions');
+
+            if (!userInput.trim()) {
+                playSound('wrong');
+                box.classList.remove('animate-shake');
+                void box.offsetWidth;
+                box.classList.add('animate-shake');
+
+                fbBox.className = 'feedback-box warn';
+                fbTitle.textContent = '⚠️ Avval javobni kiriting!';
+                fbDetail.textContent = currentMode === 'to-arabic'
+                    ? 'Pastdagi 0–9 tugmalari orqali sonni yozing.'
+                    : 'Pastdagi I, V, X, L, C, D, M tugmalari orqali Rim raqamini yozing.';
+                fbActions.classList.add('hidden');
+                fbBox.classList.remove('hidden');
+                return;
+            }
+
+            const correctRoman = toRoman(currentNumber);
+            let isCorrect = false;
+
+            if (currentMode === 'to-arabic') {
+                isCorrect = parseInt(userInput, 10) === currentNumber;
+            } else {
+                isCorrect = userInput.toUpperCase() === correctRoman;
+            }
+
+            if (isCorrect) {
+                status = 'correct';
+                const wasTimed = timerRunning || accumulatedTimeMs > 0;
+                const elapsedMs = stopQuestionTimer(true, wasTimed ? 'correct' : '');
+                const elapsedSec = (elapsedMs / 1000).toFixed(1);
+                playSound('correct');
+                launchConfetti();
+
+                if (!scoredCorrect) {
+                    const student = getActiveStudent();
+                    if (student) {
+                        student.attempts++;
+                        student.correct++;
+                        student.streak++;
+                        if (wasTimed && elapsedMs > 0) {
+                            student.totalTimeMs += elapsedMs;
+                            student.timedCorrect = (student.timedCorrect || 0) + 1;
+                        }
+                        saveStudents();
+                    }
+                    scoredCorrect = true;
+                    updateScoreboard();
+                    renderStudentList();
+                }
+
+                box.className = 'answer-box correct';
+                document.getElementById('btn-check').disabled = true;
+                document.getElementById('btn-next').textContent = 'Keyingi son →';
+
+                fbBox.className = 'feedback-box correct';
+                const timeSuffix = wasTimed ? ` (⏱ ${elapsedSec} soniya)` : '';
+                if (currentMode === 'find-error' && currentErrorObj) {
+                    fbTitle.textContent = `🎉 Barakalla! Xatoni topdingiz${timeSuffix}: ${currentErrorObj.wrongRoman} → ${correctRoman} (${currentNumber})`;
+                    fbDetail.textContent = currentErrorObj.reason;
+                } else {
+                    fbTitle.textContent = currentMode === 'to-roman'
+                        ? `🎉 Barakalla! ${currentNumber} = ${correctRoman} — To'g'ri!${timeSuffix}`
+                        : `🎉 Barakalla! ${correctRoman} = ${currentNumber} — To'g'ri!${timeSuffix}`;
+                    fbDetail.textContent = getDecompositionText(currentNumber, currentMode);
+                }
+                fbActions.classList.add('hidden');
+                fbBox.classList.remove('hidden');
+            } else {
+                status = 'wrong';
+                const wasTimed = timerRunning || accumulatedTimeMs > 0;
+                stopQuestionTimer(true, wasTimed ? 'wrong' : '');
+                playSound('wrong');
+
+                const student = getActiveStudent();
+                if (student) {
+                    student.attempts++;
+                    student.wrong++;
+                    student.streak = 0;
+                    saveStudents();
+                    updateScoreboard();
+                    renderStudentList();
+                }
+
+                box.className = 'answer-box wrong animate-shake';
+                fbBox.className = 'feedback-box wrong';
+
+                if (currentMode === 'find-error' && currentErrorObj) {
+                    fbTitle.textContent = `❌ Noto'g'ri! To'g'ri javob: ${correctRoman} (${currentNumber})`;
+                    fbDetail.textContent = currentErrorObj.reason;
+                } else if (currentMode === 'to-roman') {
+                    fbTitle.textContent = `❌ Noto'g'ri! ${currentNumber} ning Rim raqami: ${correctRoman}`;
+                    fbDetail.textContent = getDecompositionText(currentNumber, 'to-roman');
+                } else {
+                    fbTitle.textContent = `❌ Noto'g'ri! ${correctRoman} ning qiymati: ${currentNumber}`;
+                    fbDetail.textContent = getDecompositionText(currentNumber, 'to-arabic');
+                }
+
+                fbActions.classList.remove('hidden');
+                fbBox.classList.remove('hidden');
+            }
+        }
+
+        /* ========================================================
+           7. YORDAM, OVOZ, TO'LIQ EKRAN VA KONFETTI
+           ======================================================== */
+        function updateHelpVisibility() {
+            const helpLabel = document.getElementById('help-label');
+            if (helpLabel) {
+                helpLabel.textContent = helpEnabled ? 'Yordam: Yoniq' : "Yordam: O'chiq";
+            }
+
+            document.querySelectorAll('.hint-val').forEach(el => {
+                el.classList.toggle('hidden', !helpEnabled);
+            });
+
+            const refBar = document.getElementById('roman-ref-bar');
+            if (refBar) {
+                refBar.classList.toggle('hidden', !(currentMode === 'to-arabic' && helpEnabled));
+            }
+
+            const errBadge = document.getElementById('error-hint-badge');
+            if (errBadge) {
+                errBadge.classList.toggle('hidden', !(currentMode === 'find-error' && helpEnabled && currentErrorObj));
+            }
+        }
+
+        function toggleHelp() {
+            playSound('click');
+            helpEnabled = !helpEnabled;
+            updateHelpVisibility();
+        }
+
+        let audioCtx = null;
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(340, now + 0.05);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.055);
+                } else if (type === 'correct') {
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        const t = now + idx * 0.07;
+                        o.frequency.setValueAtTime(freq, t);
+                        g.gain.setValueAtTime(0.12, t);
+                        g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                        o.start(t);
+                        o.stop(t + 0.24);
+                    });
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(150, now + 0.22);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                }
+            } catch (e) {
+                // Ovoz bloklangan bo'lsa, xato bermaydi
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (icon) icon.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('click');
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            let toast = document.getElementById('app-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'app-toast';
+                toast.className = 'app-toast';
+                document.body.appendChild(toast);
+            }
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 3000);
+        }
+
+        async function toggleFullscreen() {
+            playSound('click');
+            try {
+                if (!document.fullscreenEnabled) {
+                    showToast("To'liq ekran uchun klaviaturada F11 tugmasini bosing.");
+                    return;
+                }
+                if (!document.fullscreenElement) {
+                    await document.documentElement.requestFullscreen();
+                } else {
+                    await document.exitFullscreen();
+                }
+            } catch (e) {
+                showToast("To'liq ekran uchun klaviaturada F11 tugmasini bosing.");
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const label = document.getElementById('fullscreen-label');
+            const icon = document.getElementById('fullscreen-icon');
+            const isFs = Boolean(document.fullscreenElement);
+            if (label) label.textContent = isFs ? 'Chiqish' : "To'liq ekran";
+            if (icon) icon.textContent = isFs ? '✕' : '⛶';
+        });
+
+        /* Konfetti animatsiyasi */
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const confettiCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
+        let confettiParticles = [];
+        let confettiAnimating = false;
+
+        function resizeConfettiCanvas() {
+            if (!confettiCanvas) return;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function launchConfetti() {
+            if (!confettiCanvas || !confettiCtx) return;
+            resizeConfettiCanvas();
+            const colors = ['#C69726', '#9E2A1C', '#15803D', '#E6C365', '#F59E0B', '#10B981'];
+            confettiParticles = [];
+            for (let i = 0; i < 65; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -20 - Math.random() * 80,
+                    w: 7 + Math.random() * 6,
+                    h: 4 + Math.random() * 5,
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: 3 + Math.random() * 4,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.2,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 1
+                });
+            }
+            if (!confettiAnimating) {
+                confettiAnimating = true;
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            if (!confettiCanvas || !confettiCtx) return;
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            let alive = false;
+            for (const p of confettiParticles) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.12;
+                p.rot += p.vRot;
+                p.life -= 0.012;
+                if (p.life > 0 && p.y < confettiCanvas.height + 30) {
+                    alive = true;
+                    confettiCtx.save();
+                    confettiCtx.globalAlpha = Math.max(0, p.life);
+                    confettiCtx.translate(p.x, p.y);
+                    confettiCtx.rotate(p.rot);
+                    confettiCtx.fillStyle = p.color;
+                    confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    confettiCtx.restore();
+                }
+            }
+            if (alive) {
+                requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimating = false;
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        /* ========================================================
+           8. KLAVIATURA BOSHQARUVI VA ISHGA TUSHIRISH
+           ======================================================== */
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const key = e.key;
+
+            if (key === 'Backspace') {
+                e.preventDefault();
+                deleteLast();
+            } else if (key === 'Escape') {
+                e.preventDefault();
+                clearAnswer();
+            } else if (key === 'Enter') {
+                e.preventDefault();
+                if (status === 'correct') {
+                    generateNewNumber(true);
+                } else {
+                    checkAnswer();
+                }
+            } else if (currentMode === 'to-arabic') {
+                if (/^[0-9]$/.test(key)) {
+                    e.preventDefault();
+                    appendSymbol(key);
+                }
+            } else {
+                const upper = key.toUpperCase();
+                if (['I', 'V', 'X', 'L', 'C', 'D', 'M'].includes(upper)) {
+                    e.preventDefault();
+                    appendSymbol(upper);
+                }
+            }
+        });
+
+        window.addEventListener('resize', resizeConfettiCanvas);
+
+        window.onload = function () {
+            resizeConfettiCanvas();
+            initStudents();
+            updateScoreboard();
+            renderStudentList();
+            updateHelpVisibility();
+            generateNewNumber(false);
+        };
+    </script>
+</body>
+</html>
